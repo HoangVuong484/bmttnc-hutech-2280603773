@@ -2,7 +2,8 @@ from flask import Flask, request, jsonify
 from cipher.caesar import CaesarCipher
 from cipher.vigenere import VigenereCipher
 from cipher.railfence import RailFenceCipher
-from cipher.playfair import PlayFairCipher # 1. Thêm import Playfair
+from cipher.playfair import PlayFairCipher
+from cipher.transposition import TranspotionCipher # 1. Thêm import Transposition
 app = Flask(__name__)
 
 # --- CAESAR CIPHER ALGORITHM ---
@@ -15,7 +16,10 @@ vigenere_cipher = VigenereCipher()
 railfence_cipher = RailFenceCipher()
 
 # --- PLAYFAIR CIPHER ALGORITHM ---
-playfair_cipher = PlayFairCipher() # 2. Khởi tạo class
+playfair_cipher = PlayFairCipher()
+
+# --- TRANSPOSITION CIPHER ALGORITHM ---
+transposition_cipher = TranspotionCipher()
 
 # ---------------- CAESAR ROUTES ----------------
 @app.route("/api/caesar/encrypt", methods=["POST"])
@@ -68,12 +72,11 @@ def railfence_decrypt():
     decrypted_text = railfence_cipher.railfence_decrypt(cipher_text, key)
     return jsonify({'decrypted_text': decrypted_text})
 
-# ---------------- PLAYFAIR ROUTES (MỚI) ----------------
+# ---------------- PLAYFAIR ROUTES ----------------
 @app.route('/api/playfair/encrypt', methods=['POST'])
 def playfair_encrypt():
     data = request.json
     plain_text = data['plain_text']
-    # Playfair key là chuỗi (string)
     key = data['key'] 
     encrypted_text = playfair_cipher.playfair_encrypt(plain_text, key)
     return jsonify({'encrypted_text': encrypted_text})
@@ -84,6 +87,23 @@ def playfair_decrypt():
     cipher_text = data['cipher_text']
     key = data['key']
     decrypted_text = playfair_cipher.playfair_decrypt(cipher_text, key)
+    return jsonify({'decrypted_text': decrypted_text})
+
+# ---------------- TRANSPOSITION ROUTES (MỚI) ----------------
+@app.route('/api/transposition/encrypt', methods=['POST'])
+def transposition_encrypt():
+    data = request.json
+    plain_text = data['plain_text']
+    key = int(data['key']) # Transposition key thường là số nguyên
+    encrypted_text = transposition_cipher.encrypt(plain_text, key)
+    return jsonify({'encrypted_text': encrypted_text})
+
+@app.route('/api/transposition/decrypt', methods=['POST'])
+def transposition_decrypt():
+    data = request.json
+    cipher_text = data['cipher_text']
+    key = int(data['key'])
+    decrypted_text = transposition_cipher.decrypt(cipher_text, key)
     return jsonify({'decrypted_text': decrypted_text})
 
 # ---------------- MAIN ----------------
